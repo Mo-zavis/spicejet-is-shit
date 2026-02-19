@@ -1,0 +1,6 @@
+node_modules/
+.env
+package-lock.json
+generate-image.mjs
+remove-bg.mjs
+airplane-8bit.png

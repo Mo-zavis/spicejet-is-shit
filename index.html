@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Catch The Flight!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Scrolling Clouds (always visible) -->
+    <div id="clouds">
+        <div class="cloud cloud-1"></div>
+        <div class="cloud cloud-2"></div>
+        <div class="cloud cloud-3"></div>
+        <div class="cloud cloud-4"></div>
+        <div class="cloud cloud-5"></div>
+        <div class="cloud cloud-6"></div>
+    </div>
+
+    <!-- Ground (always visible) -->
+    <div id="ground">
+        <div class="ground-stripe"></div>
+    </div>
+
+    <!-- START SCREEN -->
+    <div id="start-screen" class="screen active">
+        <div class="screen-content">
+            <h1 class="title">CATCH<br>THE<br>FLIGHT</h1>
+            <p class="subtitle">Can you catch a SpiceJet<br>flight on time?</p>
+            <p class="hint">(Spoiler: No. No you can't.)</p>
+            <button id="start-btn" class="pixel-btn">START</button>
+            <div class="instructions">
+                <p>Click the flights to catch them!</p>
+                <p class="orange-text">SpiceJet = ALWAYS DELAYED</p>
+                <p class="blue-text">Other Airlines = Score Points!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="game-screen" class="screen">
+        <!-- HUD -->
+        <div id="hud">
+            <div class="hud-item">
+                <span class="hud-label">TIME</span>
+                <span id="timer" class="hud-value">60</span>
+            </div>
+            <div class="hud-item">
+                <span class="hud-label">SCORE</span>
+                <span id="score" class="hud-value">0</span>
+            </div>
+            <div class="hud-item">
+                <span class="hud-label">DELAYS</span>
+                <span id="delays" class="hud-value">0</span>
+            </div>
+        </div>
+
+        <!-- Game Area (planes spawn here) -->
+        <div id="game-area"></div>
+    </div>
+
+    <!-- DELAY POPUP -->
+    <div id="delay-popup" class="popup hidden">
+        <div class="popup-box">
+            <div class="popup-header">DELAYED!</div>
+            <div class="popup-plane"><img src="assets/spicejet.png" alt="SpiceJet"></div>
+            <p id="delay-excuse" class="popup-text"></p>
+            <p class="popup-sub">- SpiceJet Management</p>
+        </div>
+    </div>
+
+    <!-- CATCH POPUP (brief flash for successful catches) -->
+    <div id="catch-popup" class="catch-flash hidden">
+        <span>+10</span>
+    </div>
+
+    <!-- GAME OVER SCREEN -->
+    <div id="gameover-screen" class="screen">
+        <div class="screen-content">
+            <h1 class="gameover-title">GAME<br>OVER</h1>
+            <div id="final-stats" class="stats-box">
+                <p>Flights Caught: <span id="final-score">0</span></p>
+                <p>SpiceJet Delays: <span id="final-delays">0</span></p>
+                <p class="stat-highlight">SpiceJet On-Time Flights: <span>0</span></p>
+                <p class="stat-note">(as expected)</p>
+            </div>
+            <div id="roast-message" class="roast"></div>
+            <button id="restart-btn" class="pixel-btn">PLAY AGAIN</button>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>

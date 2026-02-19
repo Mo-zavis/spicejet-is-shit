@@ -1,0 +1,844 @@
+/* ============================================
+   CATCH THE FLIGHT - 8-Bit Flappy Bird Style
+   ============================================ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Press Start 2P', monospace;
+    cursor: crosshair;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+body {
+    background: linear-gradient(180deg, #4EC0CA 0%, #70C5CE 40%, #87CEEB 100%);
+    position: relative;
+}
+
+/* ============================================
+   CLOUDS
+   ============================================ */
+
+#clouds {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.cloud {
+    position: absolute;
+    background: #ECEBE4;
+    border-radius: 0;
+    animation: cloudScroll linear infinite;
+}
+
+/* Pixel-style clouds using box-shadow */
+.cloud::before,
+.cloud::after {
+    content: '';
+    position: absolute;
+    background: #ECEBE4;
+}
+
+.cloud-1 {
+    width: 80px;
+    height: 30px;
+    top: 8%;
+    left: -100px;
+    animation-duration: 25s;
+    box-shadow:
+        10px -10px 0 0 #ECEBE4,
+        20px -20px 0 0 #ECEBE4,
+        30px -20px 0 0 #ECEBE4,
+        40px -10px 0 0 #ECEBE4;
+}
+
+.cloud-2 {
+    width: 100px;
+    height: 30px;
+    top: 20%;
+    left: -120px;
+    animation-duration: 20s;
+    animation-delay: -5s;
+    box-shadow:
+        10px -10px 0 0 #ECEBE4,
+        20px -20px 0 0 #ECEBE4,
+        30px -20px 0 0 #ECEBE4,
+        40px -20px 0 0 #ECEBE4,
+        50px -10px 0 0 #ECEBE4;
+}
+
+.cloud-3 {
+    width: 60px;
+    height: 25px;
+    top: 35%;
+    left: -80px;
+    animation-duration: 30s;
+    animation-delay: -10s;
+    box-shadow:
+        8px -8px 0 0 #ECEBE4,
+        16px -16px 0 0 #ECEBE4,
+        24px -16px 0 0 #ECEBE4,
+        32px -8px 0 0 #ECEBE4;
+}
+
+.cloud-4 {
+    width: 90px;
+    height: 28px;
+    top: 12%;
+    left: -110px;
+    animation-duration: 35s;
+    animation-delay: -15s;
+    box-shadow:
+        12px -12px 0 0 #ECEBE4,
+        24px -18px 0 0 #ECEBE4,
+        36px -18px 0 0 #ECEBE4,
+        48px -12px 0 0 #ECEBE4;
+}
+
+.cloud-5 {
+    width: 70px;
+    height: 26px;
+    top: 45%;
+    left: -90px;
+    animation-duration: 22s;
+    animation-delay: -8s;
+    box-shadow:
+        10px -10px 0 0 #ECEBE4,
+        20px -15px 0 0 #ECEBE4,
+        30px -15px 0 0 #ECEBE4,
+        40px -10px 0 0 #ECEBE4;
+}
+
+.cloud-6 {
+    width: 55px;
+    height: 22px;
+    top: 28%;
+    left: -70px;
+    animation-duration: 28s;
+    animation-delay: -20s;
+    box-shadow:
+        8px -8px 0 0 #ECEBE4,
+        16px -12px 0 0 #ECEBE4,
+        24px -12px 0 0 #ECEBE4,
+        32px -8px 0 0 #ECEBE4;
+}
+
+@keyframes cloudScroll {
+    from {
+        transform: translateX(-150px);
+    }
+    to {
+        transform: translateX(calc(100vw + 150px));
+    }
+}
+
+/* ============================================
+   GROUND (Flappy Bird style)
+   ============================================ */
+
+#ground {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 70px;
+    background: #DED895;
+    z-index: 5;
+    border-top: 6px solid #544B2E;
+}
+
+.ground-stripe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 200%;
+    height: 20px;
+    background: repeating-linear-gradient(
+        90deg,
+        #5EBD3E 0px,
+        #5EBD3E 30px,
+        #4AA832 30px,
+        #4AA832 60px
+    );
+    animation: groundScroll 3s linear infinite;
+}
+
+@keyframes groundScroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-60px); }
+}
+
+/* ============================================
+   SCREENS
+   ============================================ */
+
+.screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+    z-index: 10;
+}
+
+.screen.active {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.screen-content {
+    text-align: center;
+    z-index: 11;
+    padding: 20px;
+}
+
+/* ============================================
+   START SCREEN
+   ============================================ */
+
+.title {
+    font-size: 2.5rem;
+    color: #543847;
+    text-shadow:
+        4px 4px 0 #DED895,
+        -2px -2px 0 #DED895,
+        2px -2px 0 #DED895,
+        -2px 2px 0 #DED895;
+    line-height: 1.4;
+    margin-bottom: 20px;
+    animation: titleBounce 1s ease-in-out infinite alternate;
+}
+
+@keyframes titleBounce {
+    from { transform: translateY(0); }
+    to { transform: translateY(-8px); }
+}
+
+.subtitle {
+    font-size: 0.65rem;
+    color: #FFF;
+    text-shadow: 2px 2px 0 #333;
+    margin-bottom: 8px;
+    line-height: 1.8;
+}
+
+.hint {
+    font-size: 0.5rem;
+    color: #FFD700;
+    text-shadow: 1px 1px 0 #333;
+    margin-bottom: 30px;
+}
+
+.pixel-btn {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 1.2rem;
+    padding: 15px 40px;
+    background: #5EBD3E;
+    color: #FFF;
+    border: none;
+    cursor: pointer;
+    text-shadow: 2px 2px 0 #2D6B1E;
+    box-shadow:
+        0 6px 0 #2D6B1E,
+        0 0 0 4px #333,
+        0 0 0 6px #5EBD3E;
+    transition: transform 0.1s, box-shadow 0.1s;
+    position: relative;
+    display: inline-block;
+    margin-bottom: 25px;
+}
+
+.pixel-btn:hover {
+    transform: translateY(2px);
+    box-shadow:
+        0 4px 0 #2D6B1E,
+        0 0 0 4px #333,
+        0 0 0 6px #5EBD3E;
+}
+
+.pixel-btn:active {
+    transform: translateY(4px);
+    box-shadow:
+        0 2px 0 #2D6B1E,
+        0 0 0 4px #333,
+        0 0 0 6px #5EBD3E;
+}
+
+.instructions {
+    font-size: 0.45rem;
+    color: #FFF;
+    text-shadow: 1px 1px 0 #333;
+    line-height: 2.5;
+}
+
+.orange-text {
+    color: #FF6B00;
+}
+
+.blue-text {
+    color: #4FC3F7;
+}
+
+/* ============================================
+   HUD
+   ============================================ */
+
+#hud {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    padding: 10px 15px;
+    z-index: 20;
+    background: rgba(0, 0, 0, 0.3);
+}
+
+.hud-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.hud-label {
+    font-size: 0.45rem;
+    color: #DED895;
+    text-shadow: 1px 1px 0 #000;
+}
+
+.hud-value {
+    font-size: 1rem;
+    color: #FFF;
+    text-shadow: 2px 2px 0 #000;
+}
+
+/* ============================================
+   GAME AREA
+   ============================================ */
+
+#game-area {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: calc(100% - 70px);
+    z-index: 8;
+}
+
+/* ============================================
+   PLANES (Image-based sprites)
+   ============================================ */
+
+.plane {
+    position: absolute;
+    left: 0;
+    cursor: pointer;
+    z-index: 9;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.plane:hover {
+    filter: brightness(1.15) drop-shadow(0 0 6px rgba(255,255,255,0.5));
+}
+
+.plane:active {
+    filter: brightness(0.9);
+}
+
+.plane-img {
+    display: block;
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+
+/* SpiceJet: bigger and bolder to stand out as the "target" */
+.plane.spicejet .plane-img {
+    width: 150px;
+    height: auto;
+}
+
+/* Other airlines: slightly smaller */
+.plane.other .plane-img {
+    width: 120px;
+    height: auto;
+}
+
+/* Airline name label floating below plane */
+.plane-label {
+    display: block;
+    text-align: center;
+    font-size: 0.3rem;
+    color: #FFF;
+    text-shadow: 1px 1px 0 #000;
+    margin-top: -2px;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+.plane.spicejet .plane-label {
+    font-size: 0.35rem;
+    color: #FF6B00;
+    text-shadow: 1px 1px 0 #333;
+}
+
+/* Fly Right-to-Left (enters from right, exits left) */
+@keyframes flyRTL {
+    from { transform: translateX(calc(100vw + 200px)); }
+    to { transform: translateX(-200px); }
+}
+
+/* Fly Left-to-Right (enters from left, exits right) */
+@keyframes flyLTR {
+    from { transform: translateX(-200px); }
+    to { transform: translateX(calc(100vw + 200px)); }
+}
+
+/* Bobbing motion */
+@keyframes bob {
+    from { margin-top: 0; }
+    to { margin-top: -10px; }
+}
+
+/* ============================================
+   DELAY POPUP
+   ============================================ */
+
+.popup {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+}
+
+.popup.hidden {
+    display: none;
+}
+
+.popup-box {
+    background: #FFF;
+    border: 6px solid #CC0000;
+    padding: 30px 25px;
+    text-align: center;
+    max-width: 360px;
+    width: 90%;
+    position: relative;
+    box-shadow:
+        0 0 0 6px #333,
+        8px 8px 0 0 rgba(0,0,0,0.3);
+    animation: popIn 0.3s ease-out;
+}
+
+@keyframes popIn {
+    0% { transform: scale(0); }
+    70% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+.popup-header {
+    font-size: 1.5rem;
+    color: #CC0000;
+    text-shadow: 2px 2px 0 #FFD700;
+    margin-bottom: 15px;
+    animation: flashRed 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes flashRed {
+    from { color: #CC0000; }
+    to { color: #FF4444; }
+}
+
+.popup-plane {
+    margin-bottom: 10px;
+    animation: sadPlane 0.5s ease-in-out infinite alternate;
+}
+
+.popup-plane img {
+    width: 120px;
+    height: auto;
+    image-rendering: pixelated;
+}
+
+@keyframes sadPlane {
+    from { transform: rotate(-5deg); }
+    to { transform: rotate(5deg); }
+}
+
+.popup-text {
+    font-size: 0.5rem;
+    color: #333;
+    line-height: 2;
+    margin-bottom: 12px;
+}
+
+.popup-sub {
+    font-size: 0.35rem;
+    color: #999;
+    font-style: italic;
+}
+
+/* ============================================
+   CATCH FLASH (+10)
+   ============================================ */
+
+.catch-flash {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 45;
+    pointer-events: none;
+}
+
+.catch-flash.hidden {
+    display: none;
+}
+
+.catch-flash span {
+    font-size: 2rem;
+    color: #5EBD3E;
+    text-shadow:
+        3px 3px 0 #2D6B1E,
+        -1px -1px 0 #000;
+    animation: scoreUp 0.8s ease-out forwards;
+}
+
+@keyframes scoreUp {
+    0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-60px) scale(1.5);
+    }
+}
+
+/* ============================================
+   SCREEN SHAKE
+   ============================================ */
+
+.shake {
+    animation: screenShake 0.4s ease-in-out;
+}
+
+@keyframes screenShake {
+    0%, 100% { transform: translate(0, 0); }
+    10% { transform: translate(-8px, -5px); }
+    20% { transform: translate(8px, 5px); }
+    30% { transform: translate(-6px, 3px); }
+    40% { transform: translate(6px, -3px); }
+    50% { transform: translate(-4px, 5px); }
+    60% { transform: translate(4px, -2px); }
+    70% { transform: translate(-2px, 3px); }
+    80% { transform: translate(2px, -1px); }
+    90% { transform: translate(-1px, 1px); }
+}
+
+/* ============================================
+   GAME OVER SCREEN
+   ============================================ */
+
+.gameover-title {
+    font-size: 2.5rem;
+    color: #CC0000;
+    text-shadow:
+        4px 4px 0 #FFD700,
+        -2px -2px 0 #FFD700,
+        2px -2px 0 #FFD700,
+        -2px 2px 0 #FFD700;
+    line-height: 1.4;
+    margin-bottom: 25px;
+}
+
+.stats-box {
+    background: rgba(0, 0, 0, 0.5);
+    border: 4px solid #DED895;
+    padding: 20px 15px;
+    margin-bottom: 20px;
+    display: inline-block;
+    text-align: left;
+}
+
+.stats-box p {
+    font-size: 0.5rem;
+    color: #FFF;
+    text-shadow: 1px 1px 0 #000;
+    line-height: 2.5;
+}
+
+.stat-highlight {
+    color: #FF6B00 !important;
+}
+
+.stat-note {
+    color: #FFD700 !important;
+    text-align: center;
+    font-size: 0.4rem !important;
+}
+
+.roast {
+    font-size: 0.45rem;
+    color: #FFD700;
+    text-shadow: 1px 1px 0 #000;
+    margin-bottom: 20px;
+    line-height: 2;
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* ============================================
+   POOF / BURST EFFECT
+   ============================================ */
+
+.poof {
+    position: absolute;
+    pointer-events: none;
+    z-index: 15;
+}
+
+.poof-particle {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: #FFD700;
+    animation: poofOut 0.5s ease-out forwards;
+}
+
+@keyframes poofOut {
+    0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) scale(0);
+    }
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+
+/* Small phones (< 375px) */
+@media (max-width: 374px) {
+    .title {
+        font-size: 1.4rem;
+    }
+
+    .subtitle {
+        font-size: 0.45rem;
+    }
+
+    .hint {
+        font-size: 0.35rem;
+        margin-bottom: 20px;
+    }
+
+    .pixel-btn {
+        font-size: 0.8rem;
+        padding: 10px 24px;
+    }
+
+    .instructions {
+        font-size: 0.3rem;
+    }
+
+    .hud-value {
+        font-size: 0.7rem;
+    }
+
+    .hud-label {
+        font-size: 0.3rem;
+    }
+
+    .popup-box {
+        padding: 15px 10px;
+    }
+
+    .popup-header {
+        font-size: 1rem;
+    }
+
+    .popup-text {
+        font-size: 0.35rem;
+    }
+
+    .popup-plane img {
+        width: 80px;
+    }
+
+    .gameover-title {
+        font-size: 1.4rem;
+    }
+
+    .stats-box p {
+        font-size: 0.35rem;
+    }
+
+    .roast {
+        font-size: 0.35rem;
+    }
+
+    .plane.spicejet .plane-img {
+        width: 100px;
+    }
+
+    .plane.other .plane-img {
+        width: 80px;
+    }
+
+    .plane-label {
+        font-size: 0.2rem;
+    }
+
+    #ground {
+        height: 40px;
+    }
+}
+
+/* Standard phones (375px - 480px) */
+@media (min-width: 375px) and (max-width: 480px) {
+    .title {
+        font-size: 1.8rem;
+    }
+
+    .pixel-btn {
+        font-size: 1rem;
+        padding: 12px 30px;
+    }
+
+    .hud-value {
+        font-size: 0.8rem;
+    }
+
+    .hud-label {
+        font-size: 0.35rem;
+    }
+
+    .popup-box {
+        padding: 20px 15px;
+    }
+
+    .popup-header {
+        font-size: 1.2rem;
+    }
+
+    .popup-text {
+        font-size: 0.4rem;
+    }
+
+    .popup-plane img {
+        width: 90px;
+    }
+
+    .gameover-title {
+        font-size: 1.8rem;
+    }
+
+    .stats-box p {
+        font-size: 0.4rem;
+    }
+
+    .plane.spicejet .plane-img {
+        width: 120px;
+    }
+
+    .plane.other .plane-img {
+        width: 95px;
+    }
+
+    .plane-label {
+        font-size: 0.25rem;
+    }
+
+    #ground {
+        height: 50px;
+    }
+}
+
+/* Tablets (481px - 768px) */
+@media (min-width: 481px) and (max-width: 768px) {
+    .plane.spicejet .plane-img {
+        width: 140px;
+    }
+
+    .plane.other .plane-img {
+        width: 110px;
+    }
+}
+
+/* Large screens (1024px+) */
+@media (min-width: 1024px) {
+    .title {
+        font-size: 3.5rem;
+    }
+
+    .popup-box {
+        max-width: 450px;
+    }
+
+    .plane.spicejet .plane-img {
+        width: 180px;
+    }
+
+    .plane.other .plane-img {
+        width: 140px;
+    }
+
+    .plane-label {
+        font-size: 0.35rem;
+    }
+
+    .popup-plane img {
+        width: 150px;
+    }
+}
+
+/* Ultra-wide / large desktop (1440px+) */
+@media (min-width: 1440px) {
+    .plane.spicejet .plane-img {
+        width: 200px;
+    }
+
+    .plane.other .plane-img {
+        width: 160px;
+    }
+}
+
+/* Ensure touch targets are at least 48px on touch devices */
+@media (pointer: coarse) {
+    .plane {
+        min-width: 48px;
+        min-height: 48px;
+    }
+
+    .pixel-btn {
+        min-height: 48px;
+        padding: 14px 35px;
+    }
+}
